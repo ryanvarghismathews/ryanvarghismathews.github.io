@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ryan Varghis Mathews | Automation & Embedded Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700&family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#05060b;--surface:#0c0d14;--surface2:#12141f;--border:#1a1d2e;
+      --accent:#00f5a0;--accent2:#7b61ff;--accent3:#ff6b6b;
+      --text:#eceef7;--muted:#5a6070;--tag-bg:#0e1019;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;line-height:1.6;overflow-x:hidden}
+
+    /* BG GRID */
+    body::before{content:'';position:fixed;inset:0;
+      background-image:linear-gradient(rgba(0,245,160,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,160,0.025) 1px,transparent 1px);
+      background-size:48px 48px;pointer-events:none;z-index:0}
+
+    /* NOISE */
+    body::after{content:'';position:fixed;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events:none;z-index:0;opacity:0.4}
+
+    .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+    .orb-1{width:600px;height:600px;top:-200px;left:-200px;background:rgba(0,245,160,0.05)}
+    .orb-2{width:500px;height:500px;bottom:0;right:-150px;background:rgba(123,97,255,0.06)}
+    .orb-3{width:300px;height:300px;top:50%;left:50%;background:rgba(255,107,107,0.03)}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 48px;
+      display:flex;justify-content:space-between;align-items:center;
+      backdrop-filter:blur(24px);background:rgba(5,6,11,0.75);border-bottom:1px solid var(--border)}
+    .nav-logo{font-family:'Space Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:3px;text-transform:uppercase}
+    .nav-links{display:flex;gap:36px}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;transition:color 0.2s}
+    .nav-links a:hover{color:var(--accent)}
+    .nav-available{display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:1px}
+    .nav-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+
+    /* LAYOUT */
+    .container{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 28px}
+
+    /* HERO */
+    .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:100px;padding-bottom:60px}
+    .hero-eyebrow{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:4px;text-transform:uppercase;
+      margin-bottom:32px;opacity:0;animation:fadeUp 0.7s ease forwards 0.1s;display:flex;align-items:center;gap:12px}
+    .hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--accent)}
+    h1{font-size:clamp(48px,9vw,96px);font-weight:800;line-height:0.95;letter-spacing:-3px;
+      margin-bottom:28px;opacity:0;animation:fadeUp 0.7s ease forwards 0.2s}
+    .stroke{color:transparent;-webkit-text-stroke:2px var(--accent)}
+    .hero-sub{max-width:540px;font-size:17px;color:var(--muted);line-height:1.9;
+      margin-bottom:44px;opacity:0;animation:fadeUp 0.7s ease forwards 0.3s;font-weight:400}
+    .hero-sub strong{color:var(--text);font-weight:600}
+    .cta-row{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp 0.7s ease forwards 0.4s}
+
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 30px;border-radius:6px;
+      font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;
+      text-transform:uppercase;text-decoration:none;transition:all 0.22s;cursor:pointer;border:none}
+    .btn-primary{background:var(--accent);color:#05060b}
+    .btn-primary:hover{background:transparent;color:var(--accent);outline:1px solid var(--accent)}
+    .btn-ghost{background:transparent;color:var(--text);outline:1px solid var(--border)}
+    .btn-ghost:hover{outline-color:var(--accent);color:var(--accent)}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+      margin-top:80px;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+      opacity:0;animation:fadeUp 0.7s ease forwards 0.55s}
+    .stat{padding:28px 20px;text-align:center;background:var(--surface);border-right:1px solid var(--border)}
+    .stat:last-child{border-right:none}
+    .stat-n{font-family:'Space Mono',monospace;font-size:32px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:8px}
+    .stat-l{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+
+    /* SECTIONS */
+    .section{padding:110px 0}
+    .sec-label{display:flex;align-items:center;gap:14px;font-family:'Space Mono',monospace;
+      font-size:10px;color:var(--accent);letter-spacing:4px;text-transform:uppercase;margin-bottom:18px}
+    .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+    h2{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-1.5px;margin-bottom:56px;line-height:1.05}
+
+    /* FEATURED PROJECT — n8n */
+    .featured-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px}
+    .featured-header{padding:36px 36px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .featured-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,245,160,0.08);
+      border:1px solid rgba(0,245,160,0.2);color:var(--accent);font-family:'Space Mono',monospace;
+      font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;border-radius:4px;margin-bottom:16px}
+    .featured-title{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:12px}
+    .featured-desc{font-size:14px;color:var(--muted);line-height:1.8;max-width:640px;margin-bottom:24px}
+
+    /* PIPELINE DIAGRAM */
+    .pipeline{padding:28px 36px 36px;overflow-x:auto}
+    .pipeline-title{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:20px}
+    .pipeline-flow{display:flex;align-items:center;gap:0;min-width:700px}
+    .pipe-node{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+    .pipe-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;
+      text-align:center;font-size:11px;font-weight:600;line-height:1.3;width:100%;transition:border-color 0.2s}
+    .pipe-box:hover{border-color:var(--accent)}
+    .pipe-icon{font-size:18px;margin-bottom:4px;display:block}
+    .pipe-label{font-size:9px;color:var(--muted);letter-spacing:0.5px}
+    .pipe-arrow{flex-shrink:0;padding:0 6px;color:var(--border);font-size:16px;padding-bottom:24px}
+    .pipe-node.highlight .pipe-box{border-color:rgba(0,245,160,0.4);background:rgba(0,245,160,0.04)}
+
+    /* PIPELINE STATS ROW */
+    .pipe-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 36px 36px}
+    .pipe-stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:18px;text-align:center}
+    .pipe-stat-n{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--accent);margin-bottom:4px}
+    .pipe-stat-l{font-size:11px;color:var(--muted)}
+
+    .featured-stack{padding:0 36px 36px;display:flex;flex-wrap:wrap;gap:8px}
+
+    /* REGULAR PROJECT CARDS */
+    .projects-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .proj-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px;
+      transition:border-color 0.22s,transform 0.22s;position:relative;overflow:hidden}
+    .proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,var(--accent2),transparent);opacity:0;transition:opacity 0.22s}
+    .proj-card:hover{border-color:rgba(123,97,255,0.4);transform:translateY(-3px)}
+    .proj-card:hover::before{opacity:1}
+    .proj-num{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);margin-bottom:16px;letter-spacing:1px}
+    .proj-name{font-size:16px;font-weight:700;margin-bottom:10px;letter-spacing:-0.3px}
+    .proj-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:18px}
+
+    /* TAGS */
+    .tags{display:flex;flex-wrap:wrap;gap:7px}
+    .tag{background:var(--tag-bg);border:1px solid var(--border);color:var(--muted);
+      font-family:'Space Mono',monospace;font-size:9px;padding:4px 10px;border-radius:3px;letter-spacing:0.5px}
+    .tag-accent{border-color:rgba(0,245,160,0.2);color:var(--accent);background:rgba(0,245,160,0.04)}
+
+    /* SKILLS */
+    .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .skill-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;
+      transition:border-color 0.2s,transform 0.2s}
+    .skill-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .skill-icon{font-size:26px;margin-bottom:14px;display:block}
+    .skill-name{font-size:14px;font-weight:700;margin-bottom:8px}
+    .skill-desc{font-size:12px;color:var(--muted);line-height:1.6}
+
+    /* EXPERIENCE */
+    .exp-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);
+      border-radius:0 10px 10px 0;padding:30px;margin-bottom:14px}
+    .exp-role{font-size:17px;font-weight:700;margin-bottom:5px}
+    .exp-company{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:14px;letter-spacing:0.5px}
+    .exp-desc{font-size:13px;color:var(--muted);line-height:1.75}
+
+    /* EDUCATION */
+    .edu-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:30px;
+      display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px}
+    .edu-degree{font-size:17px;font-weight:700;margin-bottom:5px}
+    .edu-school{font-size:13px;color:var(--muted)}
+    .edu-cgpa{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;color:var(--accent);text-align:right}
+    .edu-cgpa span{display:block;font-size:9px;color:var(--muted);font-weight:400;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+    .edu-pills{width:100%;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+    .edu-pill{background:var(--tag-bg);border:1px solid var(--border);border-radius:5px;padding:7px 14px;font-size:12px;color:var(--muted)}
+    .edu-pill strong{color:var(--accent)}
+
+    /* CONTACT */
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .contact-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:26px;
+      text-decoration:none;color:var(--text);transition:all 0.22s;display:flex;align-items:center;gap:18px}
+    .contact-card:hover{border-color:var(--accent);color:var(--accent)}
+    .contact-icon{font-size:22px;flex-shrink:0}
+    .contact-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+    .contact-val{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;word-break:break-all}
+
+    /* FOOTER */
+    footer{position:relative;z-index:1;text-align:center;padding:44px 28px;
+      font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
+    footer a{color:var(--accent);text-decoration:none}
+
+    /* ANIMATIONS */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity 0.65s ease,transform 0.65s ease}
+    .reveal.visible{opacity:1;transform:none}
+    .reveal-d1{transition-delay:0.05s}.reveal-d2{transition-delay:0.12s}.reveal-d3{transition-delay:0.19s}
+    .reveal-d4{transition-delay:0.26s}.reveal-d5{transition-delay:0.33s}.reveal-d6{transition-delay:0.4s}
+
+    /* RESPONSIVE */
+    @media(max-width:700px){
+      nav{padding:16px 20px}.nav-links{gap:18px}.nav-available{display:none}
+      .stats-row{grid-template-columns:1fr 1fr}
+      .stat:nth-child(2){border-right:none}.stat:nth-child(3){border-right:1px solid var(--border)}.stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--border)}
+      .skills-grid{grid-template-columns:1fr 1fr}
+      .projects-grid{grid-template-columns:1fr}
+      .contact-grid{grid-template-columns:1fr}
+      .pipe-stats{grid-template-columns:1fr}
+      .featured-header{padding:24px 24px 0}.pipeline{padding:20px 24px 24px}.featured-stack{padding:0 24px 24px}.pipe-stats{padding:0 24px 24px}
+    }
+    @media(max-width:480px){
+      h1{letter-spacing:-2px}.stats-row{grid-template-columns:1fr 1fr}
+      .skills-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">RVM</div>
+  <div class="nav-links">
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-available"><span class="nav-dot"></span>Open to work</div>
+</nav>
+
+<!-- HERO -->
+<div class="container">
+  <div class="hero">
+    <div class="hero-eyebrow">Automation &amp; Embedded Engineer</div>
+    <h1>Ryan<br/><span class="stroke">Varghis</span><br/>Mathews</h1>
+    <p class="hero-sub">
+      B.Tech ECE student at TKM College of Engineering with a <strong>9.14 CGPA</strong>.
+      I build end-to-end automation pipelines, embedded systems, and computer vision tools —
+      systems that run themselves so you don't have to.
+    </p>
+    <div class="cta-row">
+      <a href="mailto:ryanvarghismathews@gmail.com" class="btn btn-primary">Hire Me &rarr;</a>
+      <a href="#projects" class="btn btn-ghost">See My Work</a>
+      <a href="https://github.com/ryanvarghismathews" target="_blank" class="btn btn-ghost">GitHub &nearr;</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n">9.14</div><div class="stat-l">CGPA</div></div>
+      <div class="stat"><div class="stat-n">3rd</div><div class="stat-l">Year B.Tech</div></div>
+      <div class="stat"><div class="stat-n">5+</div><div class="stat-l">Projects</div></div>
+      <div class="stat"><div class="stat-n">96%</div><div class="stat-l">Class XII</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="container" id="projects">
+  <div class="section">
+    <div class="sec-label reveal">What I've built</div>
+    <h2 class="reveal">Projects</h2>
+
+    <!-- FEATURED: n8n -->
+    <div class="featured-card reveal">
+      <div class="featured-header">
+        <div>
+          <div class="featured-badge">&#9733; Featured Project</div>
+          <div class="featured-title">Autonomous YouTube Shorts Production Pipeline</div>
+          <p class="featured-desc">
+            A fully automated, hands-off content engine that runs 24/7 without manual intervention.
+            Built on n8n with AI-generated scripts, text-to-speech narration, stock video assembly via FFmpeg,
+            and scheduled publishing through GitHub Actions — producing 3 YouTube Shorts per day
+            with adaptive subreddit scoring, duplicate detection, and weekly analytics reports.
+          </p>
+          <div class="tags" style="margin-bottom:0">
+            <span class="tag tag-accent">Production System</span>
+            <span class="tag tag-accent">Fully Automated</span>
+            <span class="tag tag-accent">3 Videos/Day</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline-title">// Automated pipeline architecture</div>
+        <div class="pipeline-flow">
+
+          <div class="pipe-node highlight">
+            <div class="pipe-box"><span class="pipe-icon">🤖</span>Groq AI<br/><small style="color:var(--muted);font-size:9px">Script Generation</small></div>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+
+          <div class="pipe-node highlight">
+            <div class="pipe-box"><span class="pipe-icon">🔊</span>edge-tts<br/><small style="color:var(--muted);font-size:9px">Neural Voiceover</small></div>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+
+          <div class="pipe-node highlight">
+            <div class="pipe-box"><span class="pipe-icon">🎬</span>Pexels API<br/><small style="color:var(--muted);font-size:9px">Stock Footage</small></div>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+
+          <div class="pipe-node highlight">
+            <div class="pipe-box"><span class="pipe-icon">⚙️</span>FFmpeg<br/><small style="color:var(--muted);font-size:9px">Video Assembly</small></div>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+
+          <div class="pipe-node highlight">
+            <div class="pipe-box"><span class="pipe-icon">📤</span>YouTube API<br/><small style="color:var(--muted);font-size:9px">Auto Upload</small></div>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+
+          <div class="pipe-node highlight">
+            <div class="pipe-box"><span class="pipe-icon">⏰</span>GitHub Actions<br/><small style="color:var(--muted);font-size:9px">Scheduled Publish</small></div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="pipe-stats">
+        <div class="pipe-stat">
+          <div class="pipe-stat-n">3/day</div>
+          <div class="pipe-stat-l">Videos produced automatically</div>
+        </div>
+        <div class="pipe-stat">
+          <div class="pipe-stat-n">0 hrs</div>
+          <div class="pipe-stat-l">Manual effort after setup</div>
+        </div>
+        <div class="pipe-stat">
+          <div class="pipe-stat-n">7+</div>
+          <div class="pipe-stat-l">Integrated APIs & services</div>
+        </div>
+      </div>
+
+      <div class="featured-stack">
+        <span class="tag tag-accent">n8n</span>
+        <span class="tag tag-accent">Python</span>
+        <span class="tag tag-accent">Groq LLaMA 3.1</span>
+        <span class="tag tag-accent">edge-tts</span>
+        <span class="tag tag-accent">FFmpeg</span>
+        <span class="tag tag-accent">GitHub Actions</span>
+        <span class="tag tag-accent">YouTube Data API</span>
+        <span class="tag tag-accent">Pexels API</span>
+        <span class="tag">Windows Task Scheduler</span>
+        <span class="tag">Reddit API</span>
+        <span class="tag">Adaptive Scoring</span>
+        <span class="tag">Duplicate Detection</span>
+        <span class="tag">Analytics Reports</span>
+      </div>
+    </div>
+
+    <!-- GRID PROJECTS -->
+    <div class="projects-grid">
+
+      <div class="proj-card reveal reveal-d1">
+        <div class="proj-num">02 &mdash; Computer Vision</div>
+        <div class="proj-name">Eye-Based Mouse System</div>
+        <div class="proj-desc">Gaze-controlled cursor using MediaPipe iris tracking and a One-Euro filter for smooth, real-time eye movement mapping. Communicates host ↔ Pi via TCP/IP.</div>
+        <div class="tags">
+          <span class="tag">Raspberry Pi 4B</span><span class="tag">MediaPipe</span><span class="tag">Python</span><span class="tag">TCP/IP</span><span class="tag">One-Euro Filter</span>
+        </div>
+      </div>
+
+      <div class="proj-card reveal reveal-d2">
+        <div class="proj-num">03 &mdash; Embedded Safety</div>
+        <div class="proj-name">Alcohol Detection Engine Lock</div>
+        <div class="proj-desc">Vehicle safety system that reads alcohol sensor levels and automatically prevents engine ignition when a threshold is exceeded — hardware enforced.</div>
+        <div class="tags">
+          <span class="tag">Arduino</span><span class="tag">MQ-3 Sensor</span><span class="tag">Embedded C</span><span class="tag">Relay Control</span>
+        </div>
+      </div>
+
+      <div class="proj-card reveal reveal-d3">
+        <div class="proj-num">04 &mdash; Biometric Systems</div>
+        <div class="proj-name">Arduino Lie Detection Machine</div>
+        <div class="proj-desc">Physiological stress detector using GSR and pulse sensors with real-time signal processing on Arduino. Visualizes response curves on a serial display.</div>
+        <div class="tags">
+          <span class="tag">Arduino</span><span class="tag">GSR Sensor</span><span class="tag">Signal Processing</span><span class="tag">Serial Plot</span>
+        </div>
+      </div>
+
+      <div class="proj-card reveal reveal-d4">
+        <div class="proj-num">05 &mdash; Microcontroller</div>
+        <div class="proj-name">Bi-Directional Visitor Counter</div>
+        <div class="proj-desc">Real-time entry/exit counter using 89c51 and IR sensors. Independently tracks both directions to maintain an accurate net occupancy count on a 7-segment display.</div>
+        <div class="tags">
+          <span class="tag">89c51</span><span class="tag">IR Sensors</span><span class="tag">Assembly</span><span class="tag">7-Segment</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<div class="container" id="skills">
+  <div class="section">
+    <div class="sec-label reveal">Capabilities</div>
+    <h2 class="reveal">Skills &amp; Tools</h2>
+    <div class="skills-grid">
+      <div class="skill-card reveal reveal-d1">
+        <span class="skill-icon">🔄</span>
+        <div class="skill-name">Workflow Automation</div>
+        <div class="skill-desc">n8n pipelines, GitHub Actions, Task Scheduler — full end-to-end automation with zero manual intervention.</div>
+      </div>
+      <div class="skill-card reveal reveal-d2">
+        <span class="skill-icon">🐍</span>
+        <div class="skill-name">Python Development</div>
+        <div class="skill-desc">Scripting, API integrations, data pipelines, automation tools. Comfortable from quick scripts to multi-module systems.</div>
+      </div>
+      <div class="skill-card reveal reveal-d3">
+        <span class="skill-icon">⚡</span>
+        <div class="skill-name">Embedded Systems</div>
+        <div class="skill-desc">Arduino, STM32, Raspberry Pi 4B, 89c51. Firmware development, sensor integration, real-time control.</div>
+      </div>
+      <div class="skill-card reveal reveal-d4">
+        <span class="skill-icon">🧠</span>
+        <div class="skill-name">VLSI &amp; Digital Design</div>
+        <div class="skill-desc">Verilog HDL, Cadence tools, logical effort analysis, CMOS circuit design. Udemy certified.</div>
+      </div>
+      <div class="skill-card reveal reveal-d5">
+        <span class="skill-icon">👁️</span>
+        <div class="skill-name">Computer Vision</div>
+        <div class="skill-desc">MediaPipe, OpenCV for real-time tracking, iris detection, and gesture-based interfaces on embedded hardware.</div>
+      </div>
+      <div class="skill-card reveal reveal-d6">
+        <span class="skill-icon">🔌</span>
+        <div class="skill-name">PCB &amp; Hardware</div>
+        <div class="skill-desc">PCB assembly and design from schematics to production. Industry experience at SFO Technologies, Kochi.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<div class="container" id="experience">
+  <div class="section" style="padding-top:0">
+    <div class="sec-label reveal">Work history</div>
+    <h2 class="reveal">Experience</h2>
+    <div class="exp-card reveal">
+      <div class="exp-role">Intern — PCB Assembly &amp; Optics Manufacturing</div>
+      <div class="exp-company">SFO Technologies &middot; Kochi, Kerala</div>
+      <div class="exp-desc">Hands-on production experience in PCB assembly and design workflows. Additionally worked alongside engineers in fiber laser and precision optics manufacturing — from component-level assembly to quality verification.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDUCATION -->
+<div class="container" id="education">
+  <div class="section" style="padding-top:0">
+    <div class="sec-label reveal">Academic background</div>
+    <h2 class="reveal">Education</h2>
+    <div class="edu-card reveal">
+      <div>
+        <div class="edu-degree">B.Tech &mdash; Electronics &amp; Communication Engineering</div>
+        <div class="edu-school">TKM College of Engineering &middot; 2023 &ndash; Present &middot; 3rd Year</div>
+      </div>
+      <div class="edu-cgpa">9.14<span>CGPA</span></div>
+      <div class="edu-pills">
+        <div class="edu-pill">Class XII &mdash; <strong>96%</strong>, TocH Public School</div>
+        <div class="edu-pill">KEAM Rank <strong>#1113</strong></div>
+        <div class="edu-pill">JEE <strong>96 percentile</strong></div>
+        <div class="edu-pill">VLSI Design &mdash; Udemy</div>
+        <div class="edu-pill">STM32 DSP Workshop</div>
+        <div class="edu-pill">IEEE Startup X 2023</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="container" id="contact">
+  <div class="section" style="padding-top:0">
+    <div class="sec-label reveal">Get in touch</div>
+    <h2 class="reveal">Let's Build<br/>Something</h2>
+    <div class="contact-grid reveal">
+      <a href="mailto:ryanvarghismathews@gmail.com" class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <div><div class="contact-label">Email</div><div class="contact-val">ryanvarghismathews@gmail.com</div></div>
+      </a>
+      <a href="https://github.com/ryanvarghismathews" target="_blank" class="contact-card">
+        <div class="contact-icon">🐙</div>
+        <div><div class="contact-label">GitHub</div><div class="contact-val">ryanvarghismathews</div></div>
+      </a>
+      <a href="tel:+917012613147" class="contact-card">
+        <div class="contact-icon">📱</div>
+        <div><div class="contact-label">Phone</div><div class="contact-val">+91 70126 13147</div></div>
+      </a>
+      <div class="contact-card" style="cursor:default">
+        <div class="contact-icon">📍</div>
+        <div><div class="contact-label">Location</div><div class="contact-val">Kochi, Kerala &mdash; India</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Designed &amp; built by <a href="mailto:ryanvarghismathews@gmail.com">Ryan Varghis Mathews</a> &middot; 2025</p>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)} });
+  },{threshold:0.08});
+  els.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
